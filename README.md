@@ -138,11 +138,13 @@ A curated list of awesome [remote working](https://en.wikipedia.org/wiki/Telecom
   1. [4 Day Week](https://4dayweek.io) - Software jobs with a better work / life balance.
   1. [Authentic Jobs](https://authenticjobs.com/?search_location=remote)
   1. [Built In](https://builtin.com/jobs/remote)
+  1. [CareersInAudit](https://www.careersinaudit.com/jobs/cyber-security/europe/) - Cybersecurity and audit roles across Europe and EMEA, including remote contract and permanent positions.
   1. [ClojureJobboard.com](https://clojurejobboard.com/remote-clojure-jobs.html)- Clojure jobs, filter -> Remote only
   1. [Crypto Jobs](https://crypto.jobs/?jobs=remote) - Blockchain jobs for crypto enthusiasts.
   1. [Crypto Jobs List](https://cryptojobslist.com/remote) - #1 job board to find and post crypto, bitcoin and blockchain jobs.
   1. [Cryptocurrency Jobs](https://cryptocurrencyjobs.co/remote/) - Location filter -> *Remote*
-  1. [CyberJobHunt.in](https://cyberjobhunt.in/) - Explore Cyber Security Jobs in top Companies and Startups. 
+  1. [CyberJobHunt.in](https://cyberjobhunt.in/) - Explore Cyber Security Jobs in top Companies and Startups.
+  1. [CybersecurityJobsite.com](https://www.cybersecurityjobsite.com/jobs/europe/) - Niche job board dedicated to cybersecurity roles across Europe and EMEA, with remote and hybrid options.
   1. [Daily Remote](https://dailyremote.com) Filter and find remote jobs for every role!
   1. [Dev Employ](https://devemploy.com) Hand-picked developer jobs
   1. [Diversify Tech](https://www.diversifytech.co/job-board) - Companies are transparent about their Diversity & Inclusion efforts 
@@ -160,6 +162,7 @@ A curated list of awesome [remote working](https://en.wikipedia.org/wiki/Telecom
   1. [HN hiring](http://hnhiring.me/) – Filter REMOTE.
   1. [JavaProHire](https://javaprohire.com/) - Java developer jobs
   1. [JOBBOX.io](https://landing.jobs/offers) – Filter -> Remote only.
+  1. [Jobgether](https://jobgether.com/remote-jobs/emea/cybersecurity) - Dedicated platform for remote EMEA cybersecurity engineering roles including Security Engineer, Cloud Security Engineer, and Penetration Tester positions with salary filters.
   1. [Jobhunt.ai](https://jobhunt.ai/machinelearning-remote-jobs.html) – Machine learning jobs. Filter -> Remote only.
   1. [Jobspresso](https://jobspresso.co/) * High-quality remote positions that are open and legitimate *
   1. [JustRemote](https://justremote.co)
@@ -181,6 +184,7 @@ A curated list of awesome [remote working](https://en.wikipedia.org/wiki/Telecom
   1. [RemoteJobs.lat](https://remotejobs.lat/) -  Remote jobs for LATAM people
   1. [Remotive Jobs](https://remotive.io/)
   1. [Remote People](https://remotepeople.io/)
+  1. [Remote Rocketship Cybersecurity](https://www.remoterocketship.com/country/europe/jobs/cybersecurity/) - Curated remote cybersecurity engineering jobs in Europe and globally, updated daily from company career pages.
   1. [Remote Works](https://remote.works-hub.com) - Remote jobs in software development
   1. [Ruby On Remote](https://rubyonremote.com/) - All ruby remote jobs in one place
   1. [Skip the Drive](https://www.skipthedrive.com/)
