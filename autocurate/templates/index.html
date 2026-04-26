@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoCurate — Autonomous AI Training Data Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --accent: #6c8cff;
+      --accent2: #a78bfa;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #e2e8f0;
+      --muted: #8892b0;
+      --radius: 10px;
+      --font: 'Inter', system-ui, sans-serif;
+      --mono: 'Fira Code', 'Cascadia Code', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ---- Layout ---- */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+    }
+    header .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; }
+    header .logo span { color: var(--accent); }
+    header .tagline { color: var(--muted); font-size: 0.85rem; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .badge {
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    /* ---- Form ---- */
+    .form-row { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Criteria tags */
+    #criteria-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .criterion-tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .criterion-tag button {
+      background: none; border: none; color: var(--red);
+      cursor: pointer; font-size: 1rem; line-height: 1; padding: 0;
+    }
+    #criteria-input-row { display: flex; gap: 8px; }
+    #criteria-input-row input { flex: 1; }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-success { background: var(--green); color: #0f1117; }
+    .btn-sm { padding: 6px 13px; font-size: 0.82rem; }
+
+    /* ---- Progress panel ---- */
+    #progress-panel { display: none; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.8rem; font-weight: 700; }
+    .stat-val.green { color: var(--green); }
+    .stat-val.red { color: var(--red); }
+    .stat-val.yellow { color: var(--yellow); }
+    .stat-val.accent { color: var(--accent); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      background: var(--surface2);
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* Event log */
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    #event-log {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      height: 220px;
+      overflow-y: auto;
+      padding: 12px 14px;
+    }
+    .log-line {
+      padding: 2px 0;
+      display: flex;
+      gap: 10px;
+    }
+    .log-line .ts { color: var(--muted); flex-shrink: 0; }
+    .log-line .kind {
+      flex-shrink: 0;
+      width: 80px;
+      font-weight: 600;
+    }
+    .kind-accepted  { color: var(--green); }
+    .kind-rejected  { color: var(--red); }
+    .kind-start     { color: var(--accent); }
+    .kind-complete  { color: var(--green); }
+    .kind-generating{ color: var(--yellow); }
+    .kind-evaluating{ color: var(--yellow); }
+    .kind-generated { color: var(--text); }
+    .kind-evaluated { color: var(--text); }
+    .kind-error     { color: var(--red); }
+    .kind-skip      { color: var(--muted); }
+
+    /* ---- Results panel ---- */
+    #results-panel { display: none; }
+
+    .examples-grid { display: flex; flex-direction: column; gap: 12px; }
+    .example-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .example-header:hover { background: rgba(108,140,255,0.06); }
+    .example-idx { font-size: 0.78rem; color: var(--muted); }
+    .score-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+    .score-high { background: rgba(52,211,153,0.15); color: var(--green); }
+    .score-mid  { background: rgba(251,191,36,0.15); color: var(--yellow); }
+    .example-body { padding: 14px; display: none; }
+    .example-body.open { display: block; }
+    .ex-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; margin-top: 12px; }
+    .ex-label:first-child { margin-top: 0; }
+    .ex-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      padding: 10px 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .meta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .meta-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      color: var(--muted);
+    }
+    .meta-chip.diff-beginner { color: var(--green); }
+    .meta-chip.diff-intermediate { color: var(--yellow); }
+    .meta-chip.diff-advanced { color: var(--red); }
+
+    .export-row { display: flex; gap: 10px; margin-top: 18px; }
+
+    /* ---- Info banner ---- */
+    .info-banner {
+      background: rgba(108,140,255,0.08);
+      border: 1px solid rgba(108,140,255,0.25);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .info-banner strong { color: var(--text); }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Auto<span>Curate</span></div>
+    <div class="tagline">Autonomous AI training data curation — powered by Karpathy's autoresearch loop</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Info banner -->
+  <div class="info-banner">
+    <strong>How it works:</strong> AutoCurate applies the <strong>autoresearch autonomous loop</strong> to data curation.
+    For each iteration: Claude <strong>generates</strong> a training example → Claude <strong>evaluates</strong> its quality (score 1–10) →
+    examples scoring ≥ 7 are <strong>accepted</strong>, others rejected. The loop runs until your target count is reached.
+    Export as <strong>JSONL</strong> for direct use in fine-tuning pipelines.
+  </div>
+
+  <!-- ---- Config form ---- -->
+  <div class="card" id="config-card">
+    <div class="card-title">
+      Configure Curation Run
+      <span class="badge">Step 1</span>
+    </div>
+
+    <div class="form-row">
+      <label>Domain</label>
+      <input type="text" id="domain" placeholder="e.g. Healthcare, Finance, Software Engineering, Legal…" />
+    </div>
+
+    <div class="form-row">
+      <label>Curation Goal / Task Description</label>
+      <textarea id="task" placeholder="e.g. Generate expert-level question-answer pairs about Python async programming, including common pitfalls and best practices."></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>Quality Criteria <span style="color:var(--muted);text-transform:none;font-size:0.8rem;">(optional — press Enter or + to add)</span></label>
+      <div id="criteria-input-row">
+        <input type="text" id="criteria-input" placeholder="Add a criterion…" />
+        <button class="btn btn-secondary btn-sm" id="add-criterion-btn">+</button>
+      </div>
+      <div id="criteria-list"></div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-row" style="margin-bottom:0">
+        <label>Target Examples</label>
+        <input type="number" id="target-count" value="10" min="1" max="100" />
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label>Claude Model</label>
+        <select id="model-select">
+          <option value="claude-sonnet-4-6" selected>claude-sonnet-4-6 (recommended)</option>
+          <option value="claude-haiku-4-5-20251001">claude-haiku-4-5-20251001 (fast)</option>
+          <option value="claude-opus-4-7">claude-opus-4-7 (highest quality)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;">
+      <button class="btn btn-primary" id="start-btn">
+        ▶ Start Autonomous Curation
+      </button>
+    </div>
+  </div>
+
+  <!-- ---- Progress panel ---- -->
+  <div id="progress-panel">
+    <div class="card">
+      <div class="card-title">Autonomous Loop Running…</div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val accent" id="stat-iter">0</div>
+          <div class="stat-label">Iterations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val green" id="stat-accepted">0</div>
+          <div class="stat-label">Accepted</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val red" id="stat-rejected">0</div>
+          <div class="stat-label">Rejected</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val yellow" id="stat-rate">—</div>
+          <div class="stat-label">Accept Rate</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-bar"></div>
+      </div>
+
+      <div class="log-header">
+        <span style="font-size:0.82rem;color:var(--muted);font-weight:600;">LOOP LOG</span>
+        <button class="btn btn-secondary btn-sm" id="clear-log-btn">Clear</button>
+      </div>
+      <div id="event-log"></div>
+    </div>
+  </div>
+
+  <!-- ---- Results panel ---- -->
+  <div id="results-panel">
+    <div class="card">
+      <div class="card-title">
+        Curated Dataset
+        <span class="badge" id="results-count-badge">0 examples</span>
+      </div>
+
+      <div class="export-row">
+        <button class="btn btn-success" id="export-jsonl-btn">⬇ Export JSONL</button>
+        <button class="btn btn-secondary" id="export-json-btn">⬇ Export JSON</button>
+        <button class="btn btn-secondary" id="new-run-btn">+ New Run</button>
+      </div>
+
+      <div style="margin-top:20px;" id="examples-container">
+        <div class="examples-grid" id="examples-grid"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ------------------------------------------------------------------ //
+  // State                                                                //
+  // ------------------------------------------------------------------ //
+  let criteria = [];
+  let currentSessionId = null;
+  let sse = null;
+  let stats = { iter: 0, accepted: 0, rejected: 0 };
+  let targetCount = 10;
+
+  // ------------------------------------------------------------------ //
+  // Criteria tag UI                                                      //
+  // ------------------------------------------------------------------ //
+  function renderCriteria() {
+    const list = document.getElementById('criteria-list');
+    list.innerHTML = '';
+    criteria.forEach((c, i) => {
+      const tag = document.createElement('div');
+      tag.className = 'criterion-tag';
+      tag.innerHTML = `<span>${escHtml(c)}</span><button title="Remove" onclick="removeCriterion(${i})">×</button>`;
+      list.appendChild(tag);
+    });
+  }
+
+  function addCriterion() {
+    const input = document.getElementById('criteria-input');
+    const val = input.value.trim();
+    if (val && !criteria.includes(val)) {
+      criteria.push(val);
+      renderCriteria();
+    }
+    input.value = '';
+    input.focus();
+  }
+
+  function removeCriterion(i) {
+    criteria.splice(i, 1);
+    renderCriteria();
+  }
+
+  document.getElementById('add-criterion-btn').addEventListener('click', addCriterion);
+  document.getElementById('criteria-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addCriterion(); }
+  });
+
+  // ------------------------------------------------------------------ //
+  // Start curation                                                       //
+  // ------------------------------------------------------------------ //
+  document.getElementById('start-btn').addEventListener('click', async () => {
+    const domain = document.getElementById('domain').value.trim();
+    const task = document.getElementById('task').value.trim();
+    if (!domain || !task) {
+      alert('Please fill in Domain and Task Description.');
+      return;
+    }
+    targetCount = parseInt(document.getElementById('target-count').value) || 10;
+    const model = document.getElementById('model-select').value;
+
+    document.getElementById('start-btn').disabled = true;
+
+    const res = await fetch('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ domain, task, quality_criteria: criteria, target_count: targetCount, model }),
+    });
+
+    if (!res.ok) {
+      alert('Failed to start session: ' + (await res.text()));
+      document.getElementById('start-btn').disabled = false;
+      return;
+    }
+
+    const { session_id } = await res.json();
+    currentSessionId = session_id;
+    stats = { iter: 0, accepted: 0, rejected: 0 };
+    resetUI();
+    showProgress();
+    startSSE(session_id);
+  });
+
+  // ------------------------------------------------------------------ //
+  // SSE streaming                                                        //
+  // ------------------------------------------------------------------ //
+  function startSSE(sid) {
+    if (sse) sse.close();
+    sse = new EventSource(`/api/sessions/${sid}/stream`);
+    sse.onmessage = ev => handleEvent(JSON.parse(ev.data));
+    sse.onerror = () => { /* connection closed on completion */ };
+  }
+
+  function handleEvent(ev) {
+    const { type, data, ts, iteration } = ev;
+
+    if (type === 'eof') { sse.close(); return; }
+
+    // Update stats
+    if (iteration) stats.iter = Math.max(stats.iter, iteration);
+    if (type === 'accepted') {
+      stats.accepted = data.accepted;
+      updateProgress();
+    }
+    if (type === 'rejected') {
+      stats.rejected = (stats.rejected || 0) + 1;
+    }
+
+    updateStatCards();
+    appendLog(type, data, ts);
+
+    if (type === 'complete') {
+      showResults();
+    }
+  }
+
+  // ------------------------------------------------------------------ //
+  // UI helpers                                                           //
+  // ------------------------------------------------------------------ //
+  function resetUI() {
+    document.getElementById('event-log').innerHTML = '';
+    document.getElementById('examples-grid').innerHTML = '';
+    document.getElementById('progress-bar').style.width = '0%';
+    updateStatCards();
+  }
+
+  function showProgress() {
+    document.getElementById('progress-panel').style.display = 'block';
+    document.getElementById('results-panel').style.display = 'none';
+  }
+
+  function updateStatCards() {
+    document.getElementById('stat-iter').textContent = stats.iter;
+    document.getElementById('stat-accepted').textContent = stats.accepted;
+    document.getElementById('stat-rejected').textContent = stats.rejected;
+    const total = stats.accepted + stats.rejected;
+    document.getElementById('stat-rate').textContent = total
+      ? Math.round((stats.accepted / total) * 100) + '%' : '—';
+  }
+
+  function updateProgress() {
+    const pct = Math.min(100, Math.round((stats.accepted / targetCount) * 100));
+    document.getElementById('progress-bar').style.width = pct + '%';
+  }
+
+  function appendLog(type, data, ts) {
+    const log = document.getElementById('event-log');
+    const line = document.createElement('div');
+    line.className = 'log-line';
+
+    const time = ts ? new Date(ts).toLocaleTimeString() : '';
+    const msg = formatLogMsg(type, data);
+
+    line.innerHTML = `
+      <span class="ts">${escHtml(time)}</span>
+      <span class="kind kind-${type}">${escHtml(type)}</span>
+      <span>${msg}</span>
+    `;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function formatLogMsg(type, data) {
+    switch (type) {
+      case 'start':       return escHtml(data.message || '') + ` — target: ${data.target}`;
+      case 'generating':  return `iter ${data.iteration} | accepted so far: ${data.accepted}`;
+      case 'generated':   return `prompt: "${escHtml((data.prompt_preview || '').slice(0, 80))}…"`;
+      case 'evaluating':  return `scoring iter ${data.iteration}`;
+      case 'evaluated':   return `score: ${data.score}/10 — ${escHtml(data.feedback || '')}`;
+      case 'accepted':    return `✓ score ${data.score} — ${data.accepted}/${data.target} collected`;
+      case 'rejected':    return `✗ score ${data.score} — ${escHtml(data.reason || '')}`;
+      case 'complete':    return escHtml(data.message || 'Done');
+      case 'error':       return escHtml(data.message || 'Unknown error');
+      case 'skip':        return escHtml(data.reason || '');
+      default:            return JSON.stringify(data).slice(0, 120);
+    }
+  }
+
+  document.getElementById('clear-log-btn').addEventListener('click', () => {
+    document.getElementById('event-log').innerHTML = '';
+  });
+
+  // ------------------------------------------------------------------ //
+  // Results                                                              //
+  // ------------------------------------------------------------------ //
+  async function showResults() {
+    const res = await fetch(`/api/sessions/${currentSessionId}`);
+    const session = await res.json();
+    const examples = session.examples || [];
+
+    document.getElementById('results-count-badge').textContent = `${examples.length} examples`;
+    document.getElementById('results-panel').style.display = 'block';
+
+    const grid = document.getElementById('examples-grid');
+    grid.innerHTML = '';
+
+    examples.forEach((ex, i) => {
+      const score = ex._score || '?';
+      const scoreClass = score >= 9 ? 'score-high' : 'score-mid';
+      const diff = (ex.metadata || {}).difficulty || '';
+      const topics = (ex.metadata || {}).topics || [];
+      const steps = (ex.metadata || {}).reasoning_steps || [];
+
+      const card = document.createElement('div');
+      card.className = 'example-card';
+      card.innerHTML = `
+        <div class="example-header" onclick="toggleExample(this)">
+          <span class="example-idx">#${i + 1} &nbsp;·&nbsp; ${escHtml(topics.slice(0,2).join(', ') || 'example')}</span>
+          <span class="score-pill ${scoreClass}">★ ${score}</span>
+        </div>
+        <div class="example-body">
+          <div class="ex-label">Prompt</div>
+          <div class="ex-content">${escHtml(ex.prompt || '')}</div>
+          <div class="ex-label">Response</div>
+          <div class="ex-content">${escHtml(ex.response || '')}</div>
+          ${steps.length ? `
+          <div class="ex-label">Reasoning Steps</div>
+          <div class="ex-content">${steps.map((s, j) => escHtml(`${j+1}. ${s}`)).join('\n')}</div>
+          ` : ''}
+          <div class="meta-chips">
+            ${diff ? `<span class="meta-chip diff-${diff}">${escHtml(diff)}</span>` : ''}
+            ${topics.map(t => `<span class="meta-chip">${escHtml(t)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.getElementById('start-btn').disabled = false;
+  }
+
+  function toggleExample(header) {
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+  }
+
+  // ------------------------------------------------------------------ //
+  // Export                                                               //
+  // ------------------------------------------------------------------ //
+  document.getElementById('export-jsonl-btn').addEventListener('click', () => {
+    window.location = `/api/sessions/${currentSessionId}/export?format=jsonl`;
+  });
+  document.getElementById('export-json-btn').addEventListener('click', () => {
+    window.location = `/api/sessions/${currentSessionId}/export?format=json`;
+  });
+  document.getElementById('new-run-btn').addEventListener('click', () => {
+    currentSessionId = null;
+    if (sse) { sse.close(); sse = null; }
+    document.getElementById('progress-panel').style.display = 'none';
+    document.getElementById('results-panel').style.display = 'none';
+    document.getElementById('start-btn').disabled = false;
+  });
+
+  // ------------------------------------------------------------------ //
+  // Utils                                                                //
+  // ------------------------------------------------------------------ //
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
